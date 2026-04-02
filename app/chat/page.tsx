@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 export default function Chat() {
+    // Stores messages, input text, logged-in user, and selected chat partner
     const [messages, setMessages] = useState<any[]>([]);
     const [text, setText] = useState("");
     const [currentUser, setCurrentUser] = useState<any>(null);
     const [chatUser, setChatUser] = useState<any>(null);
 
     useEffect(() => {
+        // Gets the logged-in user and the selected chat partner
         const storedUser = sessionStorage.getItem("user");
         const storedChatUser = localStorage.getItem("chatUser");
 
@@ -25,6 +27,7 @@ export default function Chat() {
         const parsedUser = JSON.parse(storedUser);
         const parsedChatUser = JSON.parse(storedChatUser);
 
+        // Prevents users from opening a chat with themselves
         if (parsedUser.email === parsedChatUser.email) {
             return;
         }
@@ -32,8 +35,10 @@ export default function Chat() {
         setCurrentUser(parsedUser);
         setChatUser(parsedChatUser);
 
+        // Load messages once immediately
         loadConversation(parsedUser, parsedChatUser);
 
+        // Refresh conversation every 3 seconds
         const interval = setInterval(() => {
             loadConversation(parsedUser, parsedChatUser);
         }, 3000);
@@ -41,11 +46,13 @@ export default function Chat() {
         return () => clearInterval(interval);
     }, []);
 
+    // Load the conversation and mark unread incoming messages as read
     const loadConversation = async (user: any, selectedChatUser: any) => {
         await markMessagesAsRead(user, selectedChatUser);
         await fetchMessages(user, selectedChatUser);
     };
 
+    // Mark unread messages from the selected chat user as read
     const markMessagesAsRead = async (user: any, selectedChatUser: any) => {
         await supabase
             .from("messages")
@@ -55,6 +62,7 @@ export default function Chat() {
             .eq("is_read", false);
     };
 
+    // Fetches all messages exchanged between the logged-in user and the selected chat user
     const fetchMessages = async (user: any, selectedChatUser: any) => {
         const { data, error } = await supabase
             .from("messages")
@@ -69,6 +77,7 @@ export default function Chat() {
         }
     };
 
+    // Sends a new message to the selected chat user
     const sendMessage = async () => {
         if (!text || !currentUser || !chatUser) return;
 
@@ -90,6 +99,7 @@ export default function Chat() {
         fetchMessages(currentUser, chatUser);
     };
 
+    // Shows a friendly message if no chat partner is selected
     if (!chatUser) {
         return (
             <main className="min-h-screen flex flex-col items-center justify-center text-center">
@@ -106,23 +116,25 @@ export default function Chat() {
     return (
         <main className="min-h-screen bg-[#f5f5dc] flex flex-col items-center p-6">
             <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg flex flex-col h-[80vh]">
+                {/* Chat header */}
                 <div className="p-4 border-b font-semibold text-lg text-gray-800 flex justify-between items-center">
                     <span>Chat with {chatUser.name || chatUser.email}</span>
                 </div>
 
+                {/* Messages area */}
                 <div className="flex-1 p-4 overflow-y-auto space-y-3">
-                    {messages.map((msg) => {
-                        const isMe = msg.sender === currentUser?.email;
+                    {messages.map((message) => {
+                        const isMe = message.sender === currentUser?.email;
 
                         return (
                             <div
-                                key={msg.id}
+                                key={message.id}
                                 className={`flex ${isMe ? "justify-end" : "justify-start"}`}
                             >
                                 <div
                                     className={`px-4 py-2 rounded-2xl max-w-xs ${isMe
-                                            ? "bg-teal-600 text-white"
-                                            : "bg-gray-200 text-gray-800"
+                                        ? "bg-teal-600 text-white"
+                                        : "bg-gray-200 text-gray-800"
                                         }`}
                                 >
                                     {!isMe && (
@@ -130,13 +142,14 @@ export default function Chat() {
                                             {chatUser.name || chatUser.email}
                                         </p>
                                     )}
-                                    {msg.message}
+                                    {message.message}
                                 </div>
                             </div>
                         );
                     })}
                 </div>
 
+                {/* Input area */}
                 <div className="p-4 border-t flex gap-2">
                     <input
                         value={text}
@@ -146,7 +159,7 @@ export default function Chat() {
                     />
                     <button
                         onClick={sendMessage}
-                        className="bg-teal-600 text-white px-5 rounded-lg hover:bg-teal-700"
+                        className="bg-teal-600 text-white px-5 rounded-lg hover:bg-teal-700 transition"
                     >
                         Send
                     </button>

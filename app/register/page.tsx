@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import CryptoJS from "crypto-js";
 
 export default function Register() {
+    // Form fields and UI feedback
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -12,16 +13,20 @@ export default function Register() {
     const [skillLearn, setSkillLearn] = useState("");
     const [message, setMessage] = useState("");
 
-    const handleRegister = async (e: any) => {
+    // Handles registration form submission
+    const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
+        // Ensures all fields are filled
         if (!name || !email || !password || !skillOffer || !skillLearn) {
             setMessage("Please fill all fields");
             return;
         }
 
+        // Hashes the password before saving it in the database
         const hashedPassword = CryptoJS.SHA256(password).toString();
 
+        // Create a new user profile
         const { error } = await supabase.from("profiles").insert([
             {
                 name,
@@ -34,13 +39,15 @@ export default function Register() {
 
         if (error) {
             setMessage("Error registering user");
-        } else {
-            setMessage("Registration successful! Redirecting to login...");
-
-            setTimeout(() => {
-                window.location.href = "/login";
-            }, 1500);
+            return;
         }
+
+        setMessage("Registration successful! Redirecting to login...");
+
+        // Redirects to login after successful registration
+        setTimeout(() => {
+            window.location.href = "/login";
+        }, 1500);
     };
 
     return (
@@ -93,7 +100,7 @@ export default function Register() {
                     onChange={(e) => setSkillLearn(e.target.value)}
                 />
 
-                <button className="w-full bg-purple-600 text-white py-2 rounded hover:bg-purple-700">
+                <button className="w-full bg-purple-600 text-white py-2 rounded hover:bg-purple-700 transition">
                     Register
                 </button>
 

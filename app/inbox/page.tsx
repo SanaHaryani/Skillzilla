@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 export default function InboxPage() {
+    // Stores all conversation previews for the logged-in user
     const [conversations, setConversations] = useState<any[]>([]);
 
     useEffect(() => {
+        // Checks whether a user session exists
         const storedUser = sessionStorage.getItem("user");
 
         if (!storedUser) {
@@ -18,6 +20,7 @@ export default function InboxPage() {
         fetchConversations(parsedUser.email);
     }, []);
 
+    // Fetches all messages involving the current user and group them by conversation partner
     const fetchConversations = async (email: string) => {
         const { data, error } = await supabase
             .from("messages")
@@ -29,18 +32,19 @@ export default function InboxPage() {
 
         const grouped: Record<string, any> = {};
 
-        data.forEach((msg: any) => {
-            const otherEmail = msg.sender === email ? msg.receiver : msg.sender;
+        data.forEach((message: any) => {
+            const otherEmail =
+                message.sender === email ? message.receiver : message.sender;
 
             if (!grouped[otherEmail]) {
                 grouped[otherEmail] = {
                     email: otherEmail,
-                    lastMessage: msg.message,
+                    lastMessage: message.message,
                     unreadCount: 0,
                 };
             }
 
-            if (msg.receiver === email && msg.is_read === false) {
+            if (message.receiver === email && message.is_read === false) {
                 grouped[otherEmail].unreadCount += 1;
             }
         });
@@ -48,6 +52,7 @@ export default function InboxPage() {
         setConversations(Object.values(grouped));
     };
 
+    // Opens the selected conversation by loading the user profile into local storage
     const openConversation = async (otherEmail: string) => {
         const { data, error } = await supabase
             .from("profiles")
@@ -76,29 +81,29 @@ export default function InboxPage() {
                         No conversations yet.
                     </div>
                 ) : (
-                    conversations.map((conv: any) => (
+                    conversations.map((conversation) => (
                         <div
-                            key={conv.email}
+                            key={conversation.email}
                             className="bg-white p-6 rounded-2xl shadow flex justify-between items-center"
                         >
                             <div>
                                 <h2 className="text-lg font-semibold text-gray-800">
-                                    {conv.email}
+                                    {conversation.email}
                                 </h2>
                                 <p className="text-gray-600 text-sm mt-1">
-                                    Last message: {conv.lastMessage}
+                                    Last message: {conversation.lastMessage}
                                 </p>
                             </div>
 
                             <div className="flex items-center gap-3">
-                                {conv.unreadCount > 0 && (
+                                {conversation.unreadCount > 0 && (
                                     <span className="bg-red-500 text-white text-xs px-3 py-1 rounded-full">
-                                        {conv.unreadCount} new
+                                        {conversation.unreadCount} new
                                     </span>
                                 )}
 
                                 <button
-                                    onClick={() => openConversation(conv.email)}
+                                    onClick={() => openConversation(conversation.email)}
                                     className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition"
                                 >
                                     Open Chat

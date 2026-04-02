@@ -5,20 +5,25 @@ import { supabase } from "@/lib/supabase";
 import CryptoJS from "crypto-js";
 
 export default function Login() {
+    // Form fields and UI feedback
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");
 
-    const handleLogin = async (e: any) => {
+    // Handles login form submission
+    const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
+        // Basic validation
         if (!email || !password) {
             setMessage("Please enter email and password");
             return;
         }
 
+        // Hashes the password before checking it in the database
         const hashedPassword = CryptoJS.SHA256(password).toString();
 
+        // Checks whether a matching user exist
         const { data, error } = await supabase
             .from("profiles")
             .select("*")
@@ -28,16 +33,17 @@ export default function Login() {
 
         if (error || !data) {
             setMessage("Invalid credentials");
-        } else {
-            // save only for current session
-            sessionStorage.setItem("user", JSON.stringify(data));
-
-            setMessage("Login successful!");
-
-            setTimeout(() => {
-                window.location.href = "/users";
-            }, 1000);
+            return;
         }
+
+        // Stores the logged-in user for the current browser session
+        sessionStorage.setItem("user", JSON.stringify(data));
+        setMessage("Login successful!");
+
+        // Redirects to the users page after successful login
+        setTimeout(() => {
+            window.location.href = "/users";
+        }, 1000);
     };
 
     return (
@@ -66,7 +72,7 @@ export default function Login() {
                     onChange={(e) => setPassword(e.target.value)}
                 />
 
-                <button className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+                <button className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
                     Login
                 </button>
 

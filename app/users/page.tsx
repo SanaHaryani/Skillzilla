@@ -4,12 +4,16 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 export default function Users() {
+    // Store all users, search input, current logged-in user, and unread message counts
     const [users, setUsers] = useState<any[]>([]);
     const [search, setSearch] = useState("");
     const [currentUser, setCurrentUser] = useState<any>(null);
-    const [unreadBySender, setUnreadBySender] = useState<Record<string, number>>({});
+    const [unreadBySender, setUnreadBySender] = useState<Record<string, number>>(
+        {}
+    );
 
     useEffect(() => {
+        // Check whether a user session exists
         const storedUser = sessionStorage.getItem("user");
 
         if (!storedUser) {
@@ -19,9 +23,12 @@ export default function Users() {
 
         const parsedUser = JSON.parse(storedUser);
         setCurrentUser(parsedUser);
+
+        // Loads user profiles and unread message counts
         fetchUsers();
         fetchUnreadCounts(parsedUser.email);
 
+        // Refresh unread counts every 3 seconds
         const interval = setInterval(() => {
             fetchUnreadCounts(parsedUser.email);
         }, 3000);
@@ -29,6 +36,7 @@ export default function Users() {
         return () => clearInterval(interval);
     }, []);
 
+    // Fetches all profiles except sensitive fields such as password
     const fetchUsers = async () => {
         const { data, error } = await supabase
             .from("profiles")
@@ -39,6 +47,7 @@ export default function Users() {
         }
     };
 
+    // Counts unread messages by sender for the current logged-in user
     const fetchUnreadCounts = async (email: string) => {
         const { data, error } = await supabase
             .from("messages")
@@ -50,13 +59,14 @@ export default function Users() {
 
         const counts: Record<string, number> = {};
 
-        data.forEach((msg: any) => {
-            counts[msg.sender] = (counts[msg.sender] || 0) + 1;
+        data.forEach((message: any) => {
+            counts[message.sender] = (counts[message.sender] || 0) + 1;
         });
 
         setUnreadBySender(counts);
     };
 
+    // Stores selected user and open the chat page
     const handleConnect = (selectedUser: any) => {
         if (!currentUser) return;
 
@@ -69,8 +79,11 @@ export default function Users() {
         window.location.href = "/chat";
     };
 
+    // Allows users to delete only their own profile
     const handleDelete = async (id: number) => {
-        const confirmDelete = confirm("Are you sure you want to delete your profile?");
+        const confirmDelete = confirm(
+            "Are you sure you want to delete your profile?"
+        );
         if (!confirmDelete) return;
 
         const { error } = await supabase.from("profiles").delete().eq("id", id);
@@ -80,6 +93,7 @@ export default function Users() {
             return;
         }
 
+        // Clear session and redirect after deleting own profile
         sessionStorage.removeItem("user");
         localStorage.removeItem("chatUser");
         window.location.href = "/register";
@@ -91,6 +105,7 @@ export default function Users() {
                 Explore Skills
             </h1>
 
+            {/* Searches input for filtering users by offered skill */}
             <div className="max-w-2xl mx-auto mb-8">
                 <input
                     type="text"
@@ -128,11 +143,13 @@ export default function Users() {
                                 </div>
 
                                 <p className="text-gray-700 mb-1">
-                                    <span className="font-semibold">Offers:</span> {user.skill_offer}
+                                    <span className="font-semibold">Offers:</span>{" "}
+                                    {user.skill_offer}
                                 </p>
 
                                 <p className="text-gray-700 mb-4">
-                                    <span className="font-semibold">Wants:</span> {user.skill_learn}
+                                    <span className="font-semibold">Wants:</span>{" "}
+                                    {user.skill_learn}
                                 </p>
 
                                 {!isOwnProfile && (

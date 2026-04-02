@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function Navbar() {
+    // Stores the logged-in user for display in the navbar
     const [currentUser, setCurrentUser] = useState<any>(null);
 
     useEffect(() => {
@@ -13,6 +14,7 @@ export default function Navbar() {
         }
     }, []);
 
+    // Clears the current session and return to login
     const handleLogout = () => {
         sessionStorage.removeItem("user");
         localStorage.removeItem("chatUser");
