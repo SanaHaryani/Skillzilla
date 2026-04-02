@@ -15,13 +15,11 @@ export default function Register() {
     const handleRegister = async (e: any) => {
         e.preventDefault();
 
-        // ✅ Validation
         if (!name || !email || !password || !skillOffer || !skillLearn) {
             setMessage("Please fill all fields");
             return;
         }
 
-        // 🔐 Hash password
         const hashedPassword = CryptoJS.SHA256(password).toString();
 
         const { error } = await supabase.from("profiles").insert([
@@ -37,7 +35,11 @@ export default function Register() {
         if (error) {
             setMessage("Error registering user");
         } else {
-            setMessage("Registration successful! You can login now.");
+            setMessage("Registration successful! Redirecting to login...");
+
+            setTimeout(() => {
+                window.location.href = "/login";
+            }, 1500);
         }
     };
 

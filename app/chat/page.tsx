@@ -6,58 +6,99 @@ import { supabase } from "@/lib/supabase";
 export default function Chat() {
     const [messages, setMessages] = useState<any[]>([]);
     const [text, setText] = useState("");
-
-    const user =
-        typeof window !== "undefined"
-            ? JSON.parse(localStorage.getItem("user") || "{}")
-            : {};
-
-    const chatUser =
-        typeof window !== "undefined"
-            ? JSON.parse(localStorage.getItem("chatUser") || "{}")
-            : {};
+    const [currentUser, setCurrentUser] = useState<any>(null);
+    const [chatUser, setChatUser] = useState<any>(null);
 
     useEffect(() => {
-        if (!chatUser?.email) return;
-        fetchMessages();
+        const storedUser = sessionStorage.getItem("user");
+        const storedChatUser = localStorage.getItem("chatUser");
+
+        if (!storedUser) {
+            window.location.href = "/login";
+            return;
+        }
+
+        if (!storedChatUser) {
+            return;
+        }
+
+        const parsedUser = JSON.parse(storedUser);
+        const parsedChatUser = JSON.parse(storedChatUser);
+
+        if (parsedUser.email === parsedChatUser.email) {
+            return;
+        }
+
+        setCurrentUser(parsedUser);
+        setChatUser(parsedChatUser);
+
+        loadConversation(parsedUser, parsedChatUser);
+
+        const interval = setInterval(() => {
+            loadConversation(parsedUser, parsedChatUser);
+        }, 3000);
+
+        return () => clearInterval(interval);
     }, []);
 
-    const fetchMessages = async () => {
+    const loadConversation = async (user: any, selectedChatUser: any) => {
+        await markMessagesAsRead(user, selectedChatUser);
+        await fetchMessages(user, selectedChatUser);
+    };
+
+    const markMessagesAsRead = async (user: any, selectedChatUser: any) => {
+        await supabase
+            .from("messages")
+            .update({ is_read: true })
+            .eq("sender", selectedChatUser.email)
+            .eq("receiver", user.email)
+            .eq("is_read", false);
+    };
+
+    const fetchMessages = async (user: any, selectedChatUser: any) => {
         const { data, error } = await supabase
             .from("messages")
             .select("*")
             .or(
-                `and(sender.eq.${user.email},receiver.eq.${chatUser.email}),and(sender.eq.${chatUser.email},receiver.eq.${user.email})`
-            );
+                `and(sender.eq.${user.email},receiver.eq.${selectedChatUser.email}),and(sender.eq.${selectedChatUser.email},receiver.eq.${user.email})`
+            )
+            .order("id", { ascending: true });
 
-        if (!error && data) setMessages(data);
+        if (!error && data) {
+            setMessages(data);
+        }
     };
 
     const sendMessage = async () => {
-        if (!text) return;
+        if (!text || !currentUser || !chatUser) return;
 
         const { error } = await supabase.from("messages").insert([
             {
-                sender: user.email,
+                sender: currentUser.email,
                 receiver: chatUser.email,
                 message: text,
+                is_read: false,
             },
         ]);
 
         if (error) {
-            console.error(error);
-            alert("Error sending message");
+            alert(error.message);
             return;
         }
 
         setText("");
-        fetchMessages();
+        fetchMessages(currentUser, chatUser);
     };
 
-    if (!chatUser?.email) {
+    if (!chatUser) {
         return (
-            <main className="min-h-screen flex items-center justify-center">
-                <p>No user selected. Go back and click Connect.</p>
+            <main className="min-h-screen flex flex-col items-center justify-center text-center">
+                <h2 className="text-xl font-semibold text-gray-700 mb-2">
+                    No conversation selected
+                </h2>
+                <p className="text-gray-500">
+                    Go to Inbox or Users to start chatting.
+                </p>
             </main>
         );
     }
@@ -65,16 +106,13 @@ export default function Chat() {
     return (
         <main className="min-h-screen bg-[#f5f5dc] flex flex-col items-center p-6">
             <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg flex flex-col h-[80vh]">
-
-                {/* Header */}
-                <div className="p-4 border-b font-semibold text-lg">
-                    Chat with {chatUser.name}
+                <div className="p-4 border-b font-semibold text-lg text-gray-800 flex justify-between items-center">
+                    <span>Chat with {chatUser.name || chatUser.email}</span>
                 </div>
 
-                {/* Messages */}
                 <div className="flex-1 p-4 overflow-y-auto space-y-3">
                     {messages.map((msg) => {
-                        const isMe = msg.sender === user.email;
+                        const isMe = msg.sender === currentUser?.email;
 
                         return (
                             <div
@@ -83,13 +121,13 @@ export default function Chat() {
                             >
                                 <div
                                     className={`px-4 py-2 rounded-2xl max-w-xs ${isMe
-                                        ? "bg-teal-600 text-white"
-                                        : "bg-gray-200 text-gray-800"
+                                            ? "bg-teal-600 text-white"
+                                            : "bg-gray-200 text-gray-800"
                                         }`}
                                 >
                                     {!isMe && (
                                         <p className="text-xs font-semibold mb-1">
-                                            {chatUser.name}
+                                            {chatUser.name || chatUser.email}
                                         </p>
                                     )}
                                     {msg.message}
@@ -99,13 +137,12 @@ export default function Chat() {
                     })}
                 </div>
 
-                {/* Input */}
                 <div className="p-4 border-t flex gap-2">
                     <input
                         value={text}
                         onChange={(e) => setText(e.target.value)}
                         placeholder="Type a message..."
-                        className="flex-1 p-3 border rounded-lg focus:outline-none"
+                        className="flex-1 p-3 border rounded-lg focus:outline-none text-black"
                     />
                     <button
                         onClick={sendMessage}

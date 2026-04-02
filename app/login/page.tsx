@@ -17,7 +17,6 @@ export default function Login() {
             return;
         }
 
-        // 🔐 Hash password before checking
         const hashedPassword = CryptoJS.SHA256(password).toString();
 
         const { data, error } = await supabase
@@ -30,12 +29,11 @@ export default function Login() {
         if (error || !data) {
             setMessage("Invalid credentials");
         } else {
-            // ✅ Save user locally
-            localStorage.setItem("user", JSON.stringify(data));
+            // save only for current session
+            sessionStorage.setItem("user", JSON.stringify(data));
 
             setMessage("Login successful!");
 
-            // 🔄 Redirect
             setTimeout(() => {
                 window.location.href = "/users";
             }, 1000);
