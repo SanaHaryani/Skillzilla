@@ -1,36 +1,139 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Skillzilla – Peer-to-Peer Skill Exchange Platform
 
-## Getting Started
+**Skillzilla** is a trustworthy online ecosystem designed to allow users to connect and interchange skills directly. Whether you are a student, hobbyist, freelancer, or a life-long learner, this platform enables you to teach what you know and learn what you don't through a seamless peer-to-peer interface.
 
-First, run the development server:
+Visit here for live demo: `https://skillzilla-zt8p.vercel.app/`
+
+## Quickstart
+
+You can run the project in two ways:
+
+1. **Docker Compose** – fully reproducible setup
+2. **Local Python development** – for development and debugging
+
+---
+
+## Option 1: Run with Docker Compose
+
+### Prerequisites
+
+- Docker
+- Docker Compose
+
+### Start the application
+
+From the project root:
+
+````bash
+docker-compose up --build
+````
+- Home: `http://localhost:3000`
+---
+## Option 2: Local python development
+
+### Prerequisites
+- Node.js (v18+ recommended)
+- npm
+
+1. Install dependencies
+
+```bash
+npm install
+````
+
+2. Run the server (development):
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open the app in your browser:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Home: `http://localhost:3000`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Features
 
-To learn more about Next.js, take a look at the following resources:
+- User Registration & Login
+- Secure password hashing (CryptoJS)
+- User profiles (skills offered & skills to learn)
+- User directory browsing and filtering
+- Chat system between users
+- Inbox with unread message indicator
+- Profile deletion
+- Responsive UI using Tailwind CSS
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Core Functionality
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Users create profiles with skills they offer and want to learn.
+- Users browse other profiles and connect.
+- Chat system enables communication between users.
+- Inbox system groups conversations and shows unread messages.
+- Users can manage and delete their profiles.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Architecture
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The application follows a component-based architecture:
+
+- **Frontend**: Next.js (React) handles UI and client-side logic
+- **Backend**: Supabase provides database and API functionality
+- **Database**: PostgreSQL (managed by Supabase)
+- **Deployment**: Vercel hosts the frontend
+
+**Flow:**
+User → Browser → Frontend (Next.js) → Supabase → Database
+
+---
+
+## Security
+
+- Passwords are hashed using SHA-256 (CryptoJS).
+- Sensitive data is not stored in plain text.
+- Environment variables are used for API keys.
+
+---
+
+## Technical Limitations
+
+- Session management uses browser storage instead of secure token-based authentication
+- Messaging is not fully real-time (uses polling)
+- Scheduling and token-based exchange features are not yet implemented
+- No automated unit or integration testing
+
+---
+
+## Future Improvements
+
+- Real-time chat using WebSockets
+- Scheduling system for sessions
+- Feedback and rating system
+- Token-based skill exchange
+- Enhanced authentication and session management
+
+---
+
+## Project Structure
+
+skillzilla/
+
+├── app/                # Next.js pages (login, users, chat, etc.)
+├── lib/                # Supabase configuration
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
+├── package.json
+├── README.md
+
+---
+
+## Environment Variables
+
+Create a .env file in the root:
+
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+
+© Skillzilla
