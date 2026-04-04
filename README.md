@@ -120,6 +120,7 @@ User → Browser → Frontend (Next.js) → Supabase → Database
 Create a .env file in the root:
 
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 
 © Skillzilla
