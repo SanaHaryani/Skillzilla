@@ -115,20 +115,6 @@ User → Browser → Frontend (Next.js) → Supabase → Database
 
 ---
 
-## Project Structure
-
-skillzilla/
-
-├── app/                # Next.js pages (login, users, chat, etc.)
-├── lib/                # Supabase configuration
-├── Dockerfile
-├── docker-compose.yml
-├── .dockerignore
-├── package.json
-├── README.md
-
----
-
 ## Environment Variables
 
 Create a .env file in the root:
